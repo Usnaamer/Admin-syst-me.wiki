@@ -86,7 +86,7 @@ ping: www.google.com: Temporary failure in name resolution
 
 ### Vérification du fonctionnement du résolveur DNS
 
-Le message d'erreur parle de panne dans la résolution de noms. Nous pouvons soupçonner qu'il y a un problème au niveau du DNS. Dans ce labo, le DNS est assuré par le résolveur. Pour s'assurer qu'il fonctionne, nous pouvons le tester en faisant une requête via dig directement vers lui, depuis le client :
+Le message d'erreur parle de panne dans la résolution de noms. Nous pouvons soupçonner qu'il y a un problème au niveau du DNS. Dans ce cas de figuer, le DNS est assuré par le résolveur. Pour s'assurer qu'il fonctionne, nous pouvons le tester en faisant une requête via dig directement vers lui, depuis le client :
 
 ```
 root@direction:/# dig @192.168.0.2 www.google.com
