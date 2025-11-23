@@ -224,7 +224,7 @@ zone "0.168.192.in-addr.arpa" IN {
 };
 ```
 
-* Je constate que le problème vient du faite que la récursion n'est pas activé par défaut, cela veux dire que même si le fichier de configuration reçoit un paramètre `allow-recursion` celui-ci n'active pas le récursion.
+* Je constate que le problème vient du faite que la récursion n'est pas activé par défaut, cela veux dire que même si le fichier de configuration reçoit un paramètre `allow-recursion` celui-ci n'active pas le récursion. Je constate aussi que avec la configuration actuel le serveur DNS est incapable de forwarder les requêtes en dehors de son réseau local afin de trouver des serveur autoritaires. et que woodytoys.lab 
 
 
 ## 4. Proposition de solution
