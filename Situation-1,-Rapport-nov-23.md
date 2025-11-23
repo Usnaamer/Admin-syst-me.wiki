@@ -12,9 +12,9 @@ Après avoir démarrer le trouble shooting je remarque que les systèmes ce lanc
 
   * Démarrer le logiciel GNS3 la VM fournie, en s'assurant que cette dernière dispose d'une connectivité Internet.
   * Démarrer les deux post client, ainsi que tout les serveurs et le routeur bien évidement.
-  * Sur le serveur DHCP : lancer la commande "dhcpd -d" dans le répertoire /etc/dhcp/ .
-  * Sur le Résolveur DNS : lancer la commande "named -g" dans le répertoire /etc/bind/ .
-  * Sur le Serveur SOA : lancer la commaned "bamed -g" dans le répertoire /etc/bind/ .
+  * Sur le serveur DHCP : lancer la commande `dhcpd -d` dans le répertoire `/etc/dhcp/` .
+  * Sur le Résolveur DNS : lancer la commande `named -g` dans le répertoire `/etc/bind/` .
+  * Sur le Serveur SOA : lancer la commaned `named -g` dans le répertoire `/etc/bind/` .
 
 <img width="1000" height="400" alt="Capture d&#39;écran 2025-11-23 184757" src="https://github.com/user-attachments/assets/5770d60a-8b8e-4686-828d-9c605f6e4ff4" />
 
@@ -44,9 +44,9 @@ Conclusion : les postes client disposent bien d'une connectivité IP
 
 ### couche transport
 
-Alors après avoir lancer le serveur DHCP et exécuter la commande "dhcpd -d" dans la répertoire /etc/dhcp/ le service DHCP ce lance. 
+Alors après avoir lancer le serveur DHCP et exécuter la commande `dhcpd -d` dans la répertoire `/etc/dhcp/` le service DHCP ce lance. 
 
-* on vérifie sur le serveur si le logiciel dhcpd est bien à l'écoute sur le port UDP 67, pour ça j'utilise ss -nltpu 
+* on vérifie sur le serveur si le logiciel dhcpd est bien à l'écoute sur le port UDP 67, pour ça j'utilise `ss -nltpu` 
 ```
 / # ss -nltpu
 Netid  State   Recv-Q  Send-Q   Local Address:Port   Peer Address:Port Process  
@@ -66,17 +66,122 @@ eth0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
         TX packets 64  bytes 5576 (5.5 KB)
         TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
 ```
-> Voilà ce que me renvoie les post de travails, le faite de pouvoir ping 8.8.8.8 vient aussi confirmer l'attribution d'une addresse IP valide par post
+> Voilà ce que me renvoie les post de travails, le faite de pouvoir ping `8.8.8.8` vient aussi confirmer l'attribution d'une addresse IP valide par post
 
 Conclusion: la couche transport semble fonctionner comme attendu.
  
 ### couche applicative
 > selon mes observations le problème semble venir de la couche applicative, voyons voir si cela ce confirme par la batterie de test que je vais effectuer.
 
-* Dans un premier temps je vais lancer le résolveur et le SOA, et je veux vérifier si les deux services se lance bien après l'exécution des commandes "named -g" dans le répertoire "/etc/bind/" : ss -nltpu
+* Dans un premier temps je vais aller vérifier si Le client est capable de ping `www.google.com` pour voir si j'ai accès a google depuis un post Client.
 
-Résultat attendu pour le résolveur : celui-ci devrait être a l'écoute sur le port 53 
+=> résultat attendu : Réception de messages ICMP Echo Reply.
 
+=> résultat obtenu : un message d'erreur, donc le ping ne passe pas. 
+
+```
+root@direction:/# ping www.google.com
+ping: www.google.com: Temporary failure in name resolution
+```
+
+### Vérification du fonctionnement du résolveur DNS
+
+Le message d'erreur parle de panne dans la résolution de noms. Nous pouvons soupçonner qu'il y a un problème au niveau du DNS. Dans ce labo, le DNS est assuré par le résolveur. Pour s'assurer qu'il fonctionne, nous pouvons le tester en faisant une requête via dig directement vers lui, depuis le client :
+
+```
+root@direction:/# dig @192.168.0.2 www.google.com
+
+; <<>> DiG 9.18.28-0ubuntu0.20.04.1-Ubuntu <<>> @192.168.0.2 www.google.com
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: REFUSED, id: 30342
+;; flags: qr rd; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 1
+;; WARNING: recursion requested but not available
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+; COOKIE: 03697e9d05e58b6f0100000069235c4a38e6032e0cfaf165 (good)
+; EDE: 18 (Prohibited)
+;; QUESTION SECTION:
+;www.google.com.			IN	A
+
+;; Query time: 1 msec
+;; SERVER: 192.168.0.2#53(192.168.0.2) (UDP)
+;; WHEN: Sun Nov 23 19:11:06 UTC 2025
+;; MSG SIZE  rcvd: 77
+```
+* Après avoir reçu le résultat je peux clairement affirmer que je constate un problème au niveau du résolveur; 
+  * La ligne suivante me dis que la requête a été refusée : `;; ->>HEADER<<- opcode: QUERY, status: REFUSED, id: 30342`
+  * Et la ligne suivante : `;; WARNING: recursion requested but not available` qui signifie que mon serveur n'est pas confgiuée pour la recursion.
+
+> Afin de confirmer mes douter je décide d'observer la trace WireShark au `ping` de `www.google.com` : 
+<img width="1604" height="252" alt="Capture d&#39;écran 2025-11-23 202101" src="https://github.com/user-attachments/assets/e7dbf854-3996-4bf4-a120-fc247b56472c" />
+
+* J'effectue un dernier test afin de voir sur le résolveur et le SOA sont bien tout deux sur écoute du port 53 j'utilise donc `ss -nltpu` ou 
+`ss -nltpu | grep :53` et je constate ceci pour le résolveur :
+ 
+```
+/ # ss -nulp | grep :53
+UNCONN    0         0              192.168.0.2:53               0.0.0.0:*        users:(("named",pid=833,fd=31))                                                
+UNCONN    0         0              192.168.0.2:53               0.0.0.0:*        users:(("named",pid=833,fd=30))                                                
+UNCONN    0         0                127.0.0.1:53               0.0.0.0:*        users:(("named",pid=833,fd=24))                                                
+UNCONN    0         0                127.0.0.1:53               0.0.0.0:*        users:(("named",pid=833,fd=25))
+```
+> Celui-ci est bien a l'écoute du port 53 donc fonctionne "correctement" 
+
+* et voici le réponse du serveur SOA : 
+
+```
+/ # ss -nltpu | grep :53
+udp     UNCONN   0        0            192.168.0.3:53            0.0.0.0:*       users:(("named",pid=844,fd=30))                                                
+udp     UNCONN   0        0            192.168.0.3:53            0.0.0.0:*       users:(("named",pid=844,fd=31))                                                
+udp     UNCONN   0        0              127.0.0.1:53            0.0.0.0:*       users:(("named",pid=844,fd=24))                                                
+udp     UNCONN   0        0              127.0.0.1:53            0.0.0.0:*       users:(("named",pid=844,fd=25))                                                
+udp     UNCONN   0        0            192.168.0.3:53            0.0.0.0:*       users:(("named",pid=835,fd=30))                                                
+udp     UNCONN   0        0            192.168.0.3:53            0.0.0.0:*       users:(("named",pid=835,fd=31))                                                
+udp     UNCONN   0        0              127.0.0.1:53            0.0.0.0:*       users:(("named",pid=835,fd=25))                                                
+udp     UNCONN   0        0              127.0.0.1:53            0.0.0.0:*       users:(("named",pid=835,fd=24))                                                
+tcp     LISTEN   0        10             127.0.0.1:53            0.0.0.0:*       users:(("named",pid=844,fd=26))                                                
+tcp     LISTEN   0        10             127.0.0.1:53            0.0.0.0:*       users:(("named",pid=844,fd=27))                                                
+tcp     LISTEN   0        10             127.0.0.1:53            0.0.0.0:*       users:(("named",pid=835,fd=28))                                                
+tcp     LISTEN   0        10             127.0.0.1:53            0.0.0.0:*       users:(("named",pid=835,fd=26))                                                
+tcp     LISTEN   0        10           192.168.0.3:53            0.0.0.0:*       users:(("named",pid=844,fd=32))                                                
+tcp     LISTEN   0        10           192.168.0.3:53            0.0.0.0:*       users:(("named",pid=844,fd=33))                                                
+tcp     LISTEN   0        10           192.168.0.3:53            0.0.0.0:*       users:(("named",pid=835,fd=32))                                                
+tcp     LISTEN   0        10           192.168.0.3:53            0.0.0.0:*       users:(("named",pid=835,fd=33)) 
+``` 
+> Celui-ci écoute bel et bien, entrain d'écouter pour sur le port 53, Maintenant j'ai une manipulation de plus a faire. 
+
+* Afin de m'assurer que mon serveur SOA répond pour ça zone je vais effectuer un `dig` : `dig @192.168.0.3 SOA Woodytoys.lab` : 
+```
+ # dig @192.168.0.3 SOA woodytoys.lab
+
+; <<>> DiG 9.18.28-0ubuntu0.20.04.1-Ubuntu <<>> @192.168.0.3 SOA woodytoys.lab
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 18355
+;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+;; WARNING: recursion requested but not available
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+; COOKIE: 69c09cdbb0b0f4c0010000006923649ab3c88261aaf385c4 (good)
+;; QUESTION SECTION:
+;woodytoys.lab.			IN	SOA
+
+;; ANSWER SECTION:
+woodytoys.lab.		86400	IN	SOA	soa.woodytoys.lab. hostmaster.woodytoys.lab. 2024111501 21600 3600 604800 86400
+
+;; Query time: 0 msec
+;; SERVER: 192.168.0.3#53(192.168.0.3) (UDP)
+;; WHEN: Sun Nov 23 19:46:34 UTC 2025
+;; MSG SIZE  rcvd: 121
+```
+> La réponse et totalement normale et je reçois même une réponse pour me notifier que mon SOA est bien le serveur autoritaire de woodytoys.lab MAIS il me notifie que la récursion n'est pas possible.
+
+### Conclusion : www.google.com est pour l'instant non pingable a cause d'un problème avec que résolveur.  
  
 
 ### **Liste des outils :**
