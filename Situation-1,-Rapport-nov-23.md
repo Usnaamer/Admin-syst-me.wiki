@@ -123,9 +123,9 @@ root@direction:/# dig @192.168.0.2 www.google.com
  
 ```
 / # ss -nulp | grep :53
-UNCONN    0         0              192.168.0.2:53               0.0.0.0:*        users:(("named",pid=833,fd=31))                                                
-UNCONN    0         0              192.168.0.2:53               0.0.0.0:*        users:(("named",pid=833,fd=30))                                                
-UNCONN    0         0                127.0.0.1:53               0.0.0.0:*        users:(("named",pid=833,fd=24))                                                
+UNCONN    0         0              192.168.0.2:53               0.0.0.0:*        users:(("named",pid=833,fd=31))
+UNCONN    0         0              192.168.0.2:53               0.0.0.0:*        users:(("named",pid=833,fd=30))
+UNCONN    0         0                127.0.0.1:53               0.0.0.0:*        users:(("named",pid=833,fd=24))
 UNCONN    0         0                127.0.0.1:53               0.0.0.0:*        users:(("named",pid=833,fd=25))
 ```
 > Celui-ci est bien a l'écoute du port 53 donc fonctionne "correctement" 
@@ -134,26 +134,27 @@ UNCONN    0         0                127.0.0.1:53               0.0.0.0:*       
 
 ```
 / # ss -nltpu | grep :53
-udp     UNCONN   0        0            192.168.0.3:53            0.0.0.0:*       users:(("named",pid=844,fd=30))                                                
-udp     UNCONN   0        0            192.168.0.3:53            0.0.0.0:*       users:(("named",pid=844,fd=31))                                                
-udp     UNCONN   0        0              127.0.0.1:53            0.0.0.0:*       users:(("named",pid=844,fd=24))                                                
-udp     UNCONN   0        0              127.0.0.1:53            0.0.0.0:*       users:(("named",pid=844,fd=25))                                                
-udp     UNCONN   0        0            192.168.0.3:53            0.0.0.0:*       users:(("named",pid=835,fd=30))                                                
-udp     UNCONN   0        0            192.168.0.3:53            0.0.0.0:*       users:(("named",pid=835,fd=31))                                                
-udp     UNCONN   0        0              127.0.0.1:53            0.0.0.0:*       users:(("named",pid=835,fd=25))                                                
-udp     UNCONN   0        0              127.0.0.1:53            0.0.0.0:*       users:(("named",pid=835,fd=24))                                                
-tcp     LISTEN   0        10             127.0.0.1:53            0.0.0.0:*       users:(("named",pid=844,fd=26))                                                
-tcp     LISTEN   0        10             127.0.0.1:53            0.0.0.0:*       users:(("named",pid=844,fd=27))                                                
-tcp     LISTEN   0        10             127.0.0.1:53            0.0.0.0:*       users:(("named",pid=835,fd=28))                                                
-tcp     LISTEN   0        10             127.0.0.1:53            0.0.0.0:*       users:(("named",pid=835,fd=26))                                                
-tcp     LISTEN   0        10           192.168.0.3:53            0.0.0.0:*       users:(("named",pid=844,fd=32))                                                
-tcp     LISTEN   0        10           192.168.0.3:53            0.0.0.0:*       users:(("named",pid=844,fd=33))                                                
-tcp     LISTEN   0        10           192.168.0.3:53            0.0.0.0:*       users:(("named",pid=835,fd=32))                                                
-tcp     LISTEN   0        10           192.168.0.3:53            0.0.0.0:*       users:(("named",pid=835,fd=33)) 
+udp     UNCONN   0        0            192.168.0.3:53            0.0.0.0:*       users:(("named",pid=844,fd=30))
+udp     UNCONN   0        0            192.168.0.3:53            0.0.0.0:*       users:(("named",pid=844,fd=31))
+udp     UNCONN   0        0              127.0.0.1:53            0.0.0.0:*       users:(("named",pid=844,fd=24))
+udp     UNCONN   0        0              127.0.0.1:53            0.0.0.0:*       users:(("named",pid=844,fd=25))
+udp     UNCONN   0        0            192.168.0.3:53            0.0.0.0:*       users:(("named",pid=835,fd=30))
+udp     UNCONN   0        0            192.168.0.3:53            0.0.0.0:*       users:(("named",pid=835,fd=31))
+udp     UNCONN   0        0              127.0.0.1:53            0.0.0.0:*       users:(("named",pid=835,fd=25))
+udp     UNCONN   0        0              127.0.0.1:53            0.0.0.0:*       users:(("named",pid=835,fd=24))
+tcp     LISTEN   0        10             127.0.0.1:53            0.0.0.0:*       users:(("named",pid=844,fd=26))
+tcp     LISTEN   0        10             127.0.0.1:53            0.0.0.0:*       users:(("named",pid=844,fd=27))
+tcp     LISTEN   0        10             127.0.0.1:53            0.0.0.0:*       users:(("named",pid=835,fd=28))
+tcp     LISTEN   0        10             127.0.0.1:53            0.0.0.0:*       users:(("named",pid=835,fd=26))
+tcp     LISTEN   0        10           192.168.0.3:53            0.0.0.0:*       users:(("named",pid=844,fd=32))
+tcp     LISTEN   0        10           192.168.0.3:53            0.0.0.0:*       users:(("named",pid=844,fd=33))
+tcp     LISTEN   0        10           192.168.0.3:53            0.0.0.0:*       users:(("named",pid=835,fd=32))               
+tcp     LISTEN   0        10           192.168.0.3:53            0.0.0.0:*       users:(("named",pid=835,fd=33))
 ``` 
 > Celui-ci écoute bel et bien, entrain d'écouter pour sur le port 53, Maintenant j'ai une manipulation de plus a faire. 
 
 * Afin de m'assurer que mon serveur SOA répond pour ça zone je vais effectuer un `dig` : `dig @192.168.0.3 SOA Woodytoys.lab` : 
+
 ```
  # dig @192.168.0.3 SOA woodytoys.lab
 
@@ -181,11 +182,49 @@ woodytoys.lab.		86400	IN	SOA	soa.woodytoys.lab. hostmaster.woodytoys.lab. 202411
 ```
 > La réponse et totalement normale et je reçois même une réponse pour me notifier que mon SOA est bien le serveur autoritaire de woodytoys.lab MAIS il me notifie que la récursion n'est pas possible.
 
-### Conclusion : www.google.com est pour l'instant non pingable a cause d'un problème avec que résolveur.  
+### Conclusion : `www.google.com` est pour l'instant non pingable a cause d'un problème avec que résolveur.  
  
-
-### **Liste des outils :**
-
 ## 3. Identification et description du problème
+
+Afin de mieux m'y retrouver je vais faire une synthèse des étapes annalyser durant le troubleshooting : 
+
+* La connectivité réseau et le fonctionnement au niveau de la couche transport sont correct : le problème est à la couche applicative.
+* L'output du ping www.google.com nous indique un problème de résolution de noms. en effet le résolveur ne sait pas faire de récursion. 
+* Le serveur SOA est servi correctement et est le serveur autoritaire de woodytoys.lab
+
+en consultant le fichier de configuration `/etc/bind/named.conf`, on trouve ceci : 
+```
+options {
+	directory "/var/cache/bind";
+	allow-recursion {
+			192.168.1.0/24;
+			127.0.0.1/32;
+	};
+	// Configure the IPs to listen on here.
+	listen-on { any; };
+	listen-on-v6 { none; };
+	pid-file "/var/run/named/named.pid";
+	allow-transfer { none; };
+	dnssec-validation no;
+};
+
+zone "." IN {
+    type hint;
+    file "/usr/share/dns/root.hints";
+};
+
+zone "woodytoys.lab" IN {
+	type forward;
+	forwarders{192.168.0.3;};
+};
+
+zone "0.168.192.in-addr.arpa" IN {
+        type forward;
+        forwarders{192.168.0.3;};
+};
+```
+
+* Je constate que le problème vient du faite que la récursion n'est pas activé par défaut, cela veux dire que même si le fichier de configuration reçoit un paramètre `allow-recursion` celui-ci n'active pas le récursion.
+
 
 ## 4. Proposition de solution
