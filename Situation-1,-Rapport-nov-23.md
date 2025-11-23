@@ -180,7 +180,7 @@ woodytoys.lab.		86400	IN	SOA	soa.woodytoys.lab. hostmaster.woodytoys.lab. 202411
 ;; WHEN: Sun Nov 23 19:46:34 UTC 2025
 ;; MSG SIZE  rcvd: 121
 ```
-> La réponse et totalement normale et je reçois même une réponse pour me notifier que mon SOA est bien le serveur autoritaire de woodytoys.lab MAIS il me notifie que la récursion n'est pas possible.
+> La réponse et totalement normale et je reçois même une réponse pour me notifier que mon SOA est bien le serveur autoritaire de woodytoys.lab MAIS il me notifie que la récursion n'est pas possible, cela pourrait être soit que l'adresse de mon serveur ce trouve en dehors de ma plage d'adresse soit que la récursion n'est pas disponible et pas active.
 
 ### Conclusion : `www.google.com` est pour l'instant non pingable a cause d'un problème avec que résolveur.  
  
