@@ -189,7 +189,7 @@ woodytoys.lab.		86400	IN	SOA	soa.woodytoys.lab. hostmaster.woodytoys.lab. 202411
 Afin de mieux m'y retrouver je vais faire une synthèse des étapes annalyser durant le troubleshooting : 
 
 * La connectivité réseau et le fonctionnement au niveau de la couche transport sont correct : le problème est à la couche applicative.
-* L'output du ping www.google.com nous indique un problème de résolution de noms. en effet le résolveur ne sait pas faire de récursion. 
+* L'output du ping www.google.com nous indique un problème de résolution de noms. en effet le résolveur ne sait pas faire de récursion (elle ne semble pas active ou ne semble pas gérer les adresses des poste de travails. 
 * Le serveur SOA est servi correctement et est le serveur autoritaire de woodytoys.lab
 
 en consultant le fichier de configuration `/etc/bind/named.conf`, on trouve ceci : 
@@ -224,7 +224,28 @@ zone "0.168.192.in-addr.arpa" IN {
 };
 ```
 
-* Je constate que le problème vient du faite que la récursion n'est pas activé par défaut, cela veux dire que même si le fichier de configuration reçoit un paramètre `allow-recursion` celui-ci n'active pas le récursion. Je constate aussi que avec la configuration actuel le serveur DNS est incapable de forwarder les requêtes en dehors de son réseau local afin de trouver des serveur autoritaires. et que woodytoys.lab 
+* Je constate que le problème vient du faite que la récursion n'est pas activé par défaut, cela veux dire que même si le fichier de configuration reçoit un paramètre `allow-recursion` celui-ci n'active pas le récursion. Je constate aussi que avec la configuration actuel le serveur DNS est incapable de forwarder les requêtes en dehors de son réseau local afin de trouver des serveur autoritaires. et que woodytoys.lab. je vois aussi que la plague d'adresse que le serveur don bind accepte la récursion n'est pas la plage de mon réseau, par conséquent le récursion n'est pas autorisée.
 
 
 ## 4. Proposition de solution
+
+Je propose donc 3 solutions : 
+1. Il faut mettre la récursion sur oui : `recursion yes;`
+2. il faut modifier les plage d'adresses qui autorise la recursion : `allow-recursion { 192.168.0.0/24; 127.0.0.1/32; };`
+3. Il faut faire en sorte que le résolveur puisse rediriger les requêtes qu'il ne sait pas résoudre vers internet (un résolveur en dehors de son réseau): `forwarders { 8.8.8.8; 1.1.1.1; };`
+
+```
+root@direction:/# ping www.google.com
+PING www.google.com (66.102.1.105) 56(84) bytes of data.
+64 bytes from wb-in-f105.1e100.net (66.102.1.105): icmp_seq=1 ttl=127 time=19.4 ms
+64 bytes from wb-in-f105.1e100.net (66.102.1.105): icmp_seq=2 ttl=127 time=15.6 ms
+64 bytes from wb-in-f105.1e100.net (66.102.1.105): icmp_seq=3 ttl=127 time=12.5 ms
+64 bytes from wb-in-f105.1e100.net (66.102.1.105): icmp_seq=4 ttl=127 time=20.3 ms
+64 bytes from wb-in-f105.1e100.net (66.102.1.105): icmp_seq=5 ttl=127 time=11.5 ms
+64 bytes from wb-in-f105.1e100.net (66.102.1.105): icmp_seq=6 ttl=127 time=15.4 ms
+^C
+--- www.google.com ping statistics ---
+6 packets transmitted, 6 received, 0% packet loss, time 5007ms
+rtt min/avg/max/mdev = 11.495/15.797/20.348/3.251 ms
+```
+> Comme on peux constater ici, le ping fonctionne maintenant, et mes post de travails ont accès a internet.
