@@ -6,8 +6,7 @@
 * Usage des IAGs : Gemini AI & chat GPT
 
 ## 1. Bug Report
-Après avoir démarrer le trouble shooting je remarque que les systèmes ce lance correctement, le pc atelier met un peu de temps a ce lancer, mais rien de grave, alors le problème décrit par l'entreprise est un problème de "connexion" internet ou plutôt de "consultation d'internet". 
-
+Après avoir démarré le dépannage (ou "troubleshooting"), je remarque que les systèmes se lancent correctement. Le PC d'atelier met un peu de temps à se lancer, mais rien de grave. Alors, le problème décrit par l'entreprise est un problème de connexion Internet, ou plutôt de consultation d'Internet.
 * Le bug est reproductible en utilisant la simulation GNS3 fournie. Pour cela :
 
   * Démarrer le logiciel GNS3 la VM fournie, en s'assurant que cette dernière dispose d'une connectivité Internet.
@@ -18,7 +17,7 @@ Après avoir démarrer le trouble shooting je remarque que les systèmes ce lanc
 
 <img width="1000" height="400" alt="Capture d&#39;écran 2025-11-23 184757" src="https://github.com/user-attachments/assets/5770d60a-8b8e-4686-828d-9c605f6e4ff4" />
 
-> Voilà a quoi devrait ressembler le schéma
+> Voilà à quoi devrait ressembler le schéma.
 
 ## 2. Collecte des symptômes
 
@@ -44,7 +43,7 @@ Conclusion : les postes client disposent bien d'une connectivité IP
 
 ### couche transport
 
-Alors après avoir lancer le serveur DHCP et exécuter la commande `dhcpd -d` dans la répertoire `/etc/dhcp/` le service DHCP ce lance. 
+Alors, après avoir lancé le serveur DHCP et exécuté la commande `dhcpd -d` dans le répertoire `/etc/dhcp/`, le service DHCP se lance.
 
 * on vérifie sur le serveur si le logiciel dhcpd est bien à l'écoute sur le port UDP 67, pour ça j'utilise `ss -nltpu` 
 ```
@@ -54,7 +53,7 @@ udp    UNCONN  0       0              0.0.0.0:67          0.0.0.0:*     users:((
 ```
 > Après Obsérvation je remarque bien que le logiciel dhcpd est bien à l'écoute sur le port 67 et que tout fonctionne comme il faut.
 
-Côté client, les client ont bien reçu une adresse IP et il y a bien un 2 fois 1 dora (Discovery, offer, request et ack)
+* Côté client, les clients ont bien reçu une adresse IP et il y a bien eu un échange DORA complet `(Discovery, Offer, Request et ACK)`
 
 ```
 root@direction:/# ifconfig
@@ -66,12 +65,12 @@ eth0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
         TX packets 64  bytes 5576 (5.5 KB)
         TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
 ```
-> Voilà ce que me renvoie les post de travails, le faite de pouvoir ping `8.8.8.8` vient aussi confirmer l'attribution d'une addresse IP valide par post
+> Voilà ce que me renvoient les postes de travail. Le fait de pouvoir `ping 8.8.8.8` vient également confirmer l’attribution d’une adresse IP valide par poste.
 
-Conclusion: la couche transport semble fonctionner comme attendu.
+conclusion : la couche Transport semble fonctionner comme prévu.
  
 ### couche applicative
-> selon mes observations le problème semble venir de la couche applicative, voyons voir si cela ce confirme par la batterie de test que je vais effectuer.
+> Selon mes observations, le problème semble venir de la couche applicative. Voyons si cela se confirme avec la batterie de tests que je vais effectuer.
 
 * Dans un premier temps je vais aller vérifier si Le client est capable de ping `www.google.com` pour voir si j'ai accès a google depuis un post Client.
 
@@ -86,7 +85,7 @@ ping: www.google.com: Temporary failure in name resolution
 
 ### Vérification du fonctionnement du résolveur DNS
 
-Le message d'erreur parle de panne dans la résolution de noms. Nous pouvons soupçonner qu'il y a un problème au niveau du DNS. Dans ce cas de figuer, le DNS est assuré par le résolveur. Pour s'assurer qu'il fonctionne, nous pouvons le tester en faisant une requête via dig directement vers lui, depuis le client :
+Le message d’erreur indique une panne dans la résolution de noms. Nous pouvons soupçonner un problème au niveau du DNS. Dans ce cas de figure, le DNS est assuré par le résolveur. Pour s’assurer qu’il fonctionne, nous pouvons le tester en envoyant une requête via `dig` directement depuis le client :
 
 ```
 root@direction:/# dig @192.168.0.2 www.google.com
@@ -111,15 +110,14 @@ root@direction:/# dig @192.168.0.2 www.google.com
 ;; WHEN: Sun Nov 23 19:11:06 UTC 2025
 ;; MSG SIZE  rcvd: 77
 ```
-* Après avoir reçu le résultat je peux clairement affirmer que je constate un problème au niveau du résolveur; 
-  * La ligne suivante me dis que la requête a été refusée : `;; ->>HEADER<<- opcode: QUERY, status: REFUSED, id: 30342`
-  * Et la ligne suivante : `;; WARNING: recursion requested but not available` qui signifie que mon serveur n'est pas confgiuée pour la recursion.
+* Après avoir reçu le résultat, je peux clairement affirmer qu’il y a un problème au niveau du résolveur. 
+  * La ligne suivante me dit que la requête a été refusée : `;; ->>HEADER<<- opcode: QUERY, status: REFUSED, id: 30342`
+  * Et la ligne suivante : `;; WARNING: recursion requested but not available`, qui signifie que mon serveur n’est pas configuré pour la récursion.
 
-> Afin de confirmer mes douter je décide d'observer la trace WireShark au `ping` de `www.google.com` : 
+> Afin de confirmer mes doutes, je décide d’observer la trace `Wireshark` lors du `ping de www.google.com` :
 <img width="1604" height="252" alt="Capture d&#39;écran 2025-11-23 202101" src="https://github.com/user-attachments/assets/e7dbf854-3996-4bf4-a120-fc247b56472c" />
 
-* J'effectue un dernier test afin de voir sur le résolveur et le SOA sont bien tout deux sur écoute du port 53 j'utilise donc `ss -nltpu` ou 
-`ss -nltpu | grep :53` et je constate ceci pour le résolveur :
+* J’effectue un dernier test afin de vérifier que le résolveur et le SOA sont bien tous deux à l’écoute du port 53. J’utilise donc `ss -nltpu` ou `ss -nltpu | grep :53` et je constate ceci pour le résolveur :
  
 ```
 / # ss -nulp | grep :53
@@ -128,9 +126,9 @@ UNCONN    0         0              192.168.0.2:53               0.0.0.0:*       
 UNCONN    0         0                127.0.0.1:53               0.0.0.0:*        users:(("named",pid=833,fd=24))
 UNCONN    0         0                127.0.0.1:53               0.0.0.0:*        users:(("named",pid=833,fd=25))
 ```
-> Celui-ci est bien a l'écoute du port 53 donc fonctionne "correctement" 
+> Celui-ci est bien à l’écoute du port 53, donc il fonctionne “correctement”. 
 
-* et voici le réponse du serveur SOA : 
+* Et voici le réponse du serveur SOA : 
 
 ```
 / # ss -nltpu | grep :53
@@ -151,9 +149,9 @@ tcp     LISTEN   0        10           192.168.0.3:53            0.0.0.0:*      
 tcp     LISTEN   0        10           192.168.0.3:53            0.0.0.0:*       users:(("named",pid=835,fd=32))               
 tcp     LISTEN   0        10           192.168.0.3:53            0.0.0.0:*       users:(("named",pid=835,fd=33))
 ``` 
-> Celui-ci écoute bel et bien, entrain d'écouter pour sur le port 53, Maintenant j'ai une manipulation de plus a faire. 
+> Celui-ci écoute bel et bien sur le port 53. Maintenant, j’ai une manipulation supplémentaire à effectuer.
 
-* Afin de m'assurer que mon serveur SOA répond pour ça zone je vais effectuer un `dig` : `dig @192.168.0.3 SOA Woodytoys.lab` : 
+* Afin de m’assurer que mon serveur SOA répond pour sa zone, je vais effectuer un `dig` : `dig @192.168.0.3 SOA Woodytoys.lab`
 
 ```
  # dig @192.168.0.3 SOA woodytoys.lab
@@ -180,17 +178,17 @@ woodytoys.lab.		86400	IN	SOA	soa.woodytoys.lab. hostmaster.woodytoys.lab. 202411
 ;; WHEN: Sun Nov 23 19:46:34 UTC 2025
 ;; MSG SIZE  rcvd: 121
 ```
-> La réponse et totalement normale et je reçois même une réponse pour me notifier que mon SOA est bien le serveur autoritaire de woodytoys.lab MAIS il me notifie que la récursion n'est pas possible, cela pourrait être soit que l'adresse de mon serveur ce trouve en dehors de ma plage d'adresse soit que la récursion n'est pas disponible et pas active.
+> La réponse est totalement normale et je reçois même une confirmation que mon SOA est bien le serveur autoritaire de `woodytoys.lab`. MAIS elle indique que la récursion n’est pas possible. Cela peut être dû soit au fait que l’adresse de mon serveur se trouve en dehors de ma plage d’adresses, soit à ce que la récursion n’est pas disponible ou pas activée.
 
-### Conclusion : `www.google.com` est pour l'instant non pingable a cause d'un problème avec que résolveur.  
+### Conclusion : `www.google.com` n’est pour l’instant pas pingable à cause d’un problème avec le résolveur. 
  
 ## 3. Identification et description du problème
 
-Afin de mieux m'y retrouver je vais faire une synthèse des étapes annalyser durant le troubleshooting : 
+Afin de mieux m’y retrouver, je vais faire une synthèse des étapes analysées durant le troubleshooting :  
 
-* La connectivité réseau et le fonctionnement au niveau de la couche transport sont correct : le problème est à la couche applicative.
-* L'output du ping www.google.com nous indique un problème de résolution de noms. en effet le résolveur ne sait pas faire de récursion (elle ne semble pas active ou ne semble pas gérer les adresses des poste de travails. 
-* Le serveur SOA est servi correctement et est le serveur autoritaire de woodytoys.lab
+* La connectivité réseau et le fonctionnement au niveau de la couche Transport sont corrects : le problème se situe au niveau de la couche applicative.
+* L’output du `ping www.google.com` nous indique un problème de résolution de noms. En effet, le résolveur ne sait pas effectuer de récursion (celle-ci ne semble pas active ou ne semble pas gérer les adresses des postes de travail).
+* Le serveur SOA fonctionne correctement et est le serveur autoritaire de `woodytoys.lab`.
 
 en consultant le fichier de configuration `/etc/bind/named.conf`, on trouve ceci : 
 ```
@@ -224,15 +222,15 @@ zone "0.168.192.in-addr.arpa" IN {
 };
 ```
 
-* Je constate que le problème vient du faite que la récursion n'est pas activé par défaut, cela veux dire que même si le fichier de configuration reçoit un paramètre `allow-recursion` celui-ci n'active pas le récursion. Je constate aussi que avec la configuration actuel le serveur DNS est incapable de forwarder les requêtes en dehors de son réseau local afin de trouver des serveur autoritaires. et que woodytoys.lab. je vois aussi que la plague d'adresse que le serveur don bind accepte la récursion n'est pas la plage de mon réseau, par conséquent le récursion n'est pas autorisée.
+* Je constate que le problème vient du fait que la récursion n’est pas activée par défaut. Cela signifie que, même si le fichier de configuration contient un paramètre `allow-recursion`, celui-ci n’active pas la récursion. Je constate aussi qu’avec la configuration actuelle, le serveur DNS est incapable de transférer les requêtes en dehors de son réseau local afin de contacter des serveurs autoritaires. Je remarque également que la plage d’adresses que le serveur DNS autorise pour la récursion ne correspond pas à celle de mon réseau ; par conséquent, la récursion n’est pas autorisée.
 
 
 ## 4. Proposition de solution
 
 Je propose donc 3 solutions : 
-1. Il faut mettre la récursion sur oui : `recursion yes;`
-2. il faut modifier les plage d'adresses qui autorise la recursion : `allow-recursion { 192.168.0.0/24; 127.0.0.1/32; };`
-3. Il faut faire en sorte que le résolveur puisse rediriger les requêtes qu'il ne sait pas résoudre vers internet (un résolveur en dehors de son réseau): `forwarders { 8.8.8.8; 1.1.1.1; };`
+1. Il faut activer la récursion : `recursion yes;`
+2. Il faut modifier les plages d’adresses qui autorisent la récursion : `allow-recursion { 192.168.0.0/24; 127.0.0.1/32; };`
+3. Il faut configurer le résolveur pour qu’il puisse rediriger les requêtes qu’il ne sait pas résoudre vers Internet (un résolveur en dehors de son réseau) : `forwarders { 8.8.8.8; 1.1.1.1; };`
 
 ```
 root@direction:/# ping www.google.com
@@ -248,4 +246,4 @@ PING www.google.com (66.102.1.105) 56(84) bytes of data.
 6 packets transmitted, 6 received, 0% packet loss, time 5007ms
 rtt min/avg/max/mdev = 11.495/15.797/20.348/3.251 ms
 ```
-> Comme on peux constater ici, le ping fonctionne maintenant, et mes post de travails ont accès a internet.
+> Comme on peut le constater ici, le ping fonctionne maintenant et mes postes de travail ont accès à Internet.
