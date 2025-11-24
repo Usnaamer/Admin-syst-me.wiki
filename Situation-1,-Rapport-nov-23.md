@@ -55,6 +55,7 @@ udp    UNCONN  0       0              0.0.0.0:67          0.0.0.0:*     users:((
 
 * Côté client, les clients ont bien reçu une adresse IP et il y a bien eu un échange DORA complet `(Discovery, Offer, Request et ACK)` : 
 <img width="990" height="161" alt="Capture d&#39;écran 2025-11-24 103957" src="https://github.com/user-attachments/assets/c485b189-9cac-4978-ad7c-f92273955ff9" />
+
 ```
 root@direction:/# ifconfig
 eth0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
