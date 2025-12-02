@@ -3,7 +3,7 @@
 
 * Auteur : Gaspard Munguia Coca 
 * Date : 23 nov 2025
-* Usage des IAGs : Gemini AI & chat GPT (pour la correction d'orthographe)  
+* Usage des IAGs : Gemini AI & chat GPT (pour la correction d'orthographe)(voir footer)
 
 ## 1. Bug Report
 Après avoir démarré le dépannage (ou "troubleshooting"), je remarque que les systèmes se lancent correctement. Le PC d'atelier met un peu de temps à se lancer, mais rien de grave. Alors, le problème décrit par l'entreprise est un problème de connexion Internet, ou plutôt de consultation d'Internet.
