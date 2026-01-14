@@ -180,7 +180,7 @@ Alor pour la couche web je vais porter mes test d'abord sur le fonctionnement du
 
 => Résultat attendu: Le service fonctionne bien sur sur le port 443 pour le protocole https et sur le port `80` pour le protocole `http`
 
-=> Résultat obtenu: Le service fonctionne bien sur le port `80` mais le port `443` n'est pas actif et est remplacé par `8000` ce qui n'est pas normal
+=> Résultat obtenu: Le service fonctionne bien sur le port `80` mais le port `443` n'est pas actif et est remplacé par `8000` ce qui n'est pas normal je penses donc juste que HTTPS n'est pas actif.
 ```
 root@www:/etc/apache2# ss -tulnp 
 Netid   State    Recv-Q   Send-Q     Local Address:Port     Peer Address:Port   Process                                                                         
