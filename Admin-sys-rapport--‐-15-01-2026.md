@@ -179,6 +179,7 @@ Alor pour la couche web je vais porter mes test d'abord sur le fonctionnement du
 * je vais regarder si les services web fonctionne, sur le bon port http --> 80 et HTTPs --> 443 mais je vais pas regarder les en-têtes http car les utilisateurs ont accès au site en soit.
 
 => Résultat attendu: Le service fonctionne bien sur sur le port 443 pour le protocole https et sur le port 80 pour le protocole http
+
 => Résultat obtenu: Le service fonctionne bien sur le port 80 mais le port 443 n'est pas actif et est remplacé par 8000 cela veux juste dire que HTTPS n'est pas actif mais cela ne devrait pas poser un problème dans le cas de ce trouble shooting ou même de façon général. (cfr. ci-dessous)
 ```
 root@www:/etc/apache2# ss -tulnp 
