@@ -36,9 +36,9 @@ Pour les symptômes, nous allons procéder couche par couche : Couche réseau, c
 
 Pour vérifié la connectivité internet, on effectue un ping vers un hôte distant.
 
-=> Résultat attendu : Réception de messages ICMP Echo Reply.
+=> Résultat attendu : Réception de messages `ICMP Echo Reply`.
 
-=> Résultat Obtenu : La machine distante (IP 8.8.8.8) a bien répondu aux sondes Ping, cfr ci-dessous.
+=> Résultat Obtenu : La machine distante `(IP 8.8.8.8)` a bien répondu aux sondes Ping, cfr ci-dessous.
 ```
 root@directeur:/# ping 8.8.8.8
 PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.
@@ -62,11 +62,11 @@ Dans le couche transport je vais vérifier l'intégrité de chaque service lanc�
 
 ### DHCP 
 
-On vérifie sur le serveur si le logiciel dhcpd est bien à l'écoute sur le port UDP 67, pour ça j'utilise `ss -nltpu`:
+On vérifie sur le serveur si le logiciel dhcpd est bien à l'écoute sur le port `UDP 67`, pour ça j'utilise `ss -nltpu`:
 
-=> Résultat attendu que la connections au service DHCP soit bien ouvert sur le port 67 et en UDP
+=> Résultat attendu que la connections au service DHCP soit bien ouvert sur le port `67` et en `UDP`
 
-=> Résultat obtenu : Le service DHCP est bien sur le port 67 (cfr. ci-dessous)
+=> Résultat obtenu : Le service `DHCP` est bien sur le port `67` (cfr. ci-dessous)
 ```
 / # ss -nltpu
 Netid   State    Recv-Q   Send-Q     Local Address:Port      Peer Address:Port  Process                                                                         
@@ -79,18 +79,18 @@ Pour aller plus loin dans mes test je peux juste aller voir l'échange DORA entr
 
 <img width="1880" height="139" alt="image" src="https://github.com/user-attachments/assets/4d032748-8049-40c6-963e-78dd6dc90adb" />
 
-> L'échange Dora s'effectue bien et mes pc reçoivent bien Une Adresse IP 
+> L'échange Dora s'effectue bien et mes pc reçoivent bien Une `Adresse IP` 
 
-* Conclusion : Mon serveur DHCP ne montre aucun comportement anormale et n'est pas la source du problème. 
+* Conclusion : Mon serveur `DHCP` ne montre aucun comportement anormale et n'est pas la source du problème. 
 
 ### Résolveur  
 
-Ici je vais regarder si le service Relié a mon résolveur fonctionne correctement sur le bon port donc le port 53, j'utilise a nouveau la commande `ss -nltpu`
+Ici je vais regarder si le service Relié a mon résolveur fonctionne correctement sur le bon port donc le `port 53`, j'utilise a nouveau la commande `ss -nltpu`
 
 
-=> Résultat attendu : Que le service soit bien sur le port 53  en utilisant le protocole UDP ou TCP : 
+=> Résultat attendu : Que le service soit bien sur le `port 53`  en utilisant le protocole `UDP` ou `TCP` : 
 
-=> Résultat Obtenu : Le service tourne bien sur le port 53 on utilisant les bons protocoles (cfr. ci-dessous) : 
+=> Résultat Obtenu : Le service tourne bien sur le `port 53` on utilisant les bons protocoles (cfr. ci-dessous) : 
 ```
 ss -nltpu
 Netid   State    Recv-Q   Send-Q     Local Address:Port     Peer Address:Port   Process                                                                         
@@ -110,9 +110,9 @@ tcp     LISTEN   0        5                  [::1]:953              [::]:*      
 
 Pour pousser le test plus loin je vais effectuer un DIG afin de m'assurer que le Résolveur traduit bel et bien les adresses en utilisant `Dig`
 
-=> Résultat attendu : Le dig fonctionne comme prévu et montre que l'adresse de google.com a bien été traduite. 
+=> Résultat attendu : Le `dig` fonctionne comme prévu et montre que l'adresse de google.com a bien été traduite. 
 
-=> Résultat obtenu : Le dig fonctionne comme prévu et me traduit bien les adresses le résolveur fonctionne donc comme il est attendu de lui de fonctionner. (Cfr. ci-dessous)
+=> Résultat obtenu : Le `dig` fonctionne comme prévu et me traduit bien les adresses le résolveur fonctionne donc comme il est attendu de lui de fonctionner. (Cfr. ci-dessous)
 ```
 ; <<>> DiG 9.18.28-0ubuntu0.20.04.1-Ubuntu <<>> @192.168.0.2 www.google.com
 ; (1 server found)
@@ -145,14 +145,14 @@ www.google.com.		300	IN	A	64.233.167.106
 
 ### DNS 
 
-Alors si un dig vers une adresse externe fonctionne correctement et me renvoie aucune erreur c'est que le résolveur et le serveur DNS fonctionne sans problème, car l'un a besoin de l'autre pour CO exister; (alors je cherchais comment formuler cette phrase correctement et j'ai u du mal, chat GPT ma donc formuler cette phrase e façon plus clair au cas ou vous n'aviez pas compris ce que je voulais dire : 
+Alors si un `dig` vers une adresse externe fonctionne correctement et me renvoie aucune erreur c'est que le résolveur et le serveur DNS fonctionne sans problème, car l'un a besoin de l'autre pour CO exister; (alors je cherchais comment formuler cette phrase correctement et j'ai u du mal, chat GPT ma donc formuler cette phrase e façon plus clair au cas ou vous n'aviez pas compris ce que je voulais dire : 
 
 > _Si le résolveur est capable de résoudre un nom externe comme google.com et que le ping vers cette IP fonctionne, cela indique que le serveur DNS interrogé fonctionne correctement et que la résolution de noms est opérationnelle._ - ChatGPT
 
-alors ici je vais donc regarder si le service tourne avec les protocoles adéquat (TCP/UDP) et sur le port 53 avec ss -nltpu
+alors ici je vais donc regarder si le service tourne avec les protocoles adéquat `(TCP/UDP)` et sur le `port 53` avec `ss -nltpu`
 
-=> Résultat attendu : Le serveur DNS fonctionne bel et bien sur le port 53 et utilise les protocoles UDP et TCP.
-=> Résultat Obtenu : Le service DNS  fonctionne bel et bien sur le port 53 et utilise les protocoles UDP et TCP. (cfr. ci-dessous)
+=> Résultat attendu : Le serveur DNS fonctionne bel et bien sur le `port 53` et utilise les protocoles `UDP` et `TCP`.
+=> Résultat Obtenu : Le service DNS  fonctionne bel et bien sur le `port 53` et utilise les protocoles `UDP` et `TCP`. (cfr. ci-dessous)
 
 ```
 Netid   State    Recv-Q   Send-Q     Local Address:Port     Peer Address:Port   Process                                                                         
@@ -176,11 +176,11 @@ tcp     LISTEN   0        5                  [::1]:953              [::]:*      
 
 Alor pour la couche web je vais porter mes test d'abord sur le fonctionnement du service WEB, ensuite j'exécuterai les test supplémentaire car même dans la description du problème je peux déduire que le problème vient du serveur web, car les utilisateur ont accès a des sites web et que le problème vient de www.woodyToys.blog, par extension le serveur web fonctionne mais est mal configuré, reste a localiser la mauvaise configuration. 
 
-* je vais regarder si les services web fonctionne, sur le bon port http --> 80 et HTTPs --> 443 mais je vais pas regarder les en-têtes http car les utilisateurs ont accès au site en soit.
+* je vais regarder si les services web fonctionne, sur le bon port `http --> 80` et `HTTPs --> 443` mais je vais pas regarder les en-têtes `http` car les utilisateurs ont accès au site en soit.
 
-=> Résultat attendu: Le service fonctionne bien sur sur le port 443 pour le protocole https et sur le port 80 pour le protocole http
+=> Résultat attendu: Le service fonctionne bien sur sur le port 443 pour le protocole https et sur le port `80` pour le protocole `http`
 
-=> Résultat obtenu: Le service fonctionne bien sur le port 80 mais le port 443 n'est pas actif et est remplacé par 8000 cela veux juste dire que HTTPS n'est pas actif mais cela ne devrait pas poser un problème dans le cas de ce trouble shooting ou même de façon général. (cfr. ci-dessous)
+=> Résultat obtenu: Le service fonctionne bien sur le port `80` mais le port `443` n'est pas actif et est remplacé par `8000` ce qui n'est pas normal
 ```
 root@www:/etc/apache2# ss -tulnp 
 Netid   State    Recv-Q   Send-Q     Local Address:Port     Peer Address:Port   Process                                                                         
@@ -193,9 +193,80 @@ tcp     LISTEN   0        511                    *:80                  *:*      
  
 ### couche applicative
 
+Pour la couche applicative je vais sans tarder faire un `dig` de woodyToys.blog pour voir déjà comment le résolveur traduit son adresse
+
+=> Résultat attendu: Le site de `woodyToys` a ça propre adresse et ne renvoie pas d'erreur 
+
+=> Résultat obtenu : Bingo, il semble que blog.woodyToys.lab n'ai pas ça propre adresse mais soit traîté de la même façon que `WoodyToys.lab`. (Cfr. ci-dessous)
+```
+root@directeur:/# dig @192.168.0.2 blog.woodytoys.lab
+
+; <<>> DiG 9.18.28-0ubuntu0.20.04.1-Ubuntu <<>> @192.168.0.2 blog.woodytoys.lab
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 24431
+;; flags: qr rd ra; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+; COOKIE: 394a766dcb18c08701000000696766fbb5503a5590856027 (good)
+;; QUESTION SECTION:
+;blog.woodytoys.lab.		IN	A
+
+;; ANSWER SECTION:
+blog.woodytoys.lab.	80429	IN	CNAME	www.woodytoys.lab. --> (ici ce n'est pas normal !)
+www.woodytoys.lab.	80381	IN	A	192.168.0.4
+
+;; Query time: 1 msec
+;; SERVER: 192.168.0.2#53(192.168.0.2) (UDP)
+;; WHEN: Wed Jan 14 09:50:51 UTC 2026
+;; MSG SIZE  rcvd: 109
+```
+
+* Pas besoin de récolter plus de symptôme, je vois déjà ici un problème majeur, je pourrais `ping blog.WoodyToys.lab` le résultat du `ping` serait le même que si je `pingais www.WoodyToys.lab`
  
 ## 3. Identification et description du problème
 
+Alors avant de identifier et décrire le problème, je vais faire un petit résumé des symptôme j'ai pu voir : 
+
+`ping www.woodyToys.lab` : renvoie là même chose que `ping blog.woodyToys.lab` ce qui n'est pas normal.
+`dig @192.168.0.2 blog.woodytoys.lab` : Nous montre que `blog.woodytoys.lab` est un alias de `www.woodyToys.lab` ce qui n'est pas normal.
+Tout les seervices fonctionnent correctement et le problème a l'aire d'être localisé sur `blog.woodyToys.lab`.
+
+* Sur base de ces symptômes je peux affirmer avec certitude que le problème vient du CNAME qui redirige le blog vers le site principale dans la configuration des ZONES du serveur DNS. 
+
+allons voir le fichier de configuration de Zone avec un `cat woodytoys.lab` dans `etc/bind` : 
+```
+$ORIGIN .
+$TTL 86400	; 1 day
+woodytoys.lab		IN SOA	soa.woodytoys.lab. admin.woodytoys.lab. (
+				2001062506 ; serial
+				21600      ; refresh (6 hours)
+				3600       ; retry (1 hour)
+				604800     ; expire (1 week)
+				86400      ; minimum (1 day)
+				)
+			NS	soa.woodytoys.lab.
+			MX	10 mail.woodytoys.lab.
+$ORIGIN woodytoys.lab.
+$TTL 3600	; 1 hour
+atelier			A	192.168.0.15
+			DHCID	( AAABUo4ExoFSL9f7cDEbveGVbI8zDuJmNr/k6yDb7sDi
+				hJw= ) ; 0 1 32
+$TTL 86400	; 1 day
+dhcp			A	192.168.0.1
+$TTL 3600	; 1 hour
+directeur		A	192.168.0.12
+			DHCID	( AAABGojB/SXESBEfjzjCf03nToyMpYtxMuEEwGlPKQgy
+				Zhs= ) ; 0 1 32
+$TTL 86400	; 1 day
+mail			A	192.168.0.5
+resolver		A	192.168.0.2
+soa			A	192.168.0.3
+www			A	192.168.0.4
+blog			CNAME	www --> ceci n'est pas normal on devrai " A 192.168.0.4"
+```
 
 ## 4. Proposition de solution
 
