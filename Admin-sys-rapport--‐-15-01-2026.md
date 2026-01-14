@@ -6,7 +6,7 @@
 * Usage des IAGs : Gemini AI & chat GPT (pour la correction d'orthographe)(voir footer)
 
 ## 1. Bug Report
-Alors j'intervient dans l'entreprise de WoodyToys.lab por un trouble shooting WEB, le problème décrit par l'entreprise est le suivant: L'entreprise Woodytoys me contacte car son serveur web semble capricieux depuis la dernière maintenance, effectuée par un stagiaire. Le serveur gère deux sites: le site ```www.woodytoys.lab``` et le site ```blog.woodytoys.lab```. Actuellement, l'adresse ```blog.woodytoys.lab``` **affiche le site web principal** au lieu du blog lui-même! Avant de commencer je vais décrire mon environnement de travail : 
+Alors j'intervient dans l'entreprise de WoodyToys.lab pour un trouble shooting WEB, le problème décrit par l'entreprise est le suivant: L'entreprise Woodytoys me contacte car son serveur web semble capricieux depuis la dernière maintenance, effectuée par un stagiaire. Le serveur gère deux sites: le site ```www.woodytoys.lab``` et le site ```blog.woodytoys.lab```. Actuellement, l'adresse ```blog.woodytoys.lab``` **affiche le site web principal** au lieu du blog lui-même! Avant de commencer je vais décrire mon environnement de travail : 
 * VM Linux qui fait tourner WireShark et GNSS3
 * Le réseau de l'entreprise qui est composé de : 
   * 2 Stations de travail, 5 serveurs, 1 switch, 1 routeur.
