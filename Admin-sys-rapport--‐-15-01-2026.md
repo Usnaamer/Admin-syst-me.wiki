@@ -34,12 +34,143 @@ Pour les symptômes, nous allons procéder couche par couche : Couche réseau, c
 
 ### Couche réseau
 
+Pour vérifié la connectivité internet, on effectue un ping vers un hôte distant.
 
+=> Résultat attendu : Réception de messages ICMP Echo Reply.
 
+=> Résultat Obtenu : La machine distante (IP 8.8.8.8) a bien répondu aux sondes Ping, cfr ci-dessous.
+```
+root@directeur:/# ping 8.8.8.8
+PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.
+64 bytes from 8.8.8.8: icmp_seq=1 ttl=127 time=5.62 ms
+64 bytes from 8.8.8.8: icmp_seq=2 ttl=127 time=7.42 ms
+64 bytes from 8.8.8.8: icmp_seq=3 ttl=127 time=12.4 ms
+64 bytes from 8.8.8.8: icmp_seq=4 ttl=127 time=5.79 ms
+^C
+--- 8.8.8.8 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3004ms
+rtt min/avg/max/mdev = 5.623/7.807/12.393/2.738 ms
+```
+* Conclusion: les postes client disposent bien d'une connectivité IP
 
 ### couche transport
 
+Dans le couche transport je vais vérifier l'intégrité de chaque service lancé. Le but ici est de testé : 
+  * Le port sur lequel les services tourne
+  * Le protocole que ces services utilisent
 
+
+### DHCP 
+
+On vérifie sur le serveur si le logiciel dhcpd est bien à l'écoute sur le port UDP 67, pour ça j'utilise `ss -nltpu`:
+
+=> Résultat attendu que la connections au service DHCP soit bien ouvert sur le port 67 et en UDP
+
+=> Résultat obtenu : Le service DHCP est bien sur le port 67 (cfr. ci-dessous)
+```
+/ # ss -nltpu
+Netid   State    Recv-Q   Send-Q     Local Address:Port      Peer Address:Port  Process                                                                         
+udp     UNCONN   0        0                0.0.0.0:67             0.0.0.0:*      users:(("dhcpd",pid=529,fd=8))                                                 
+udp     UNCONN   0        0                0.0.0.0:38081          0.0.0.0:*      users:(("dhcpd",pid=529,fd=20))                                                
+udp     UNCONN   0        0                   [::]:33654             [::]:*      users:(("dhcpd",pid=529,fd=21))
+```
+
+Pour aller plus loin dans mes test je peux juste aller voir l'échange DORA entre le serveur DHCP et les stations de travails : 
+
+<img width="1880" height="139" alt="image" src="https://github.com/user-attachments/assets/4d032748-8049-40c6-963e-78dd6dc90adb" />
+
+> L'échange Dora s'effectue bien et mes pc reçoivent bien Une Adresse IP 
+
+* Conclusion : Mon serveur DHCP ne montre aucun comportement anormale et n'est pas la source du problème. 
+
+### Résolveur  
+
+Ici je vais regarder si le service Relié a mon résolveur fonctionne correctement sur le bon port donc le port 53, j'utilise a nouveau la commande `ss -nltpu`
+
+
+=> Résultat attendu : Que le service soit bien sur le port 53  en utilisant le protocole UDP ou TCP : 
+
+=> Résultat Obtenu : Le service tourne bien sur le port 53 on utilisant les bons protocoles (cfr. ci-dessous) : 
+```
+ss -nltpu
+Netid   State    Recv-Q   Send-Q     Local Address:Port     Peer Address:Port   Process                                                                         
+udp     UNCONN   0        0            192.168.0.2:53            0.0.0.0:*       users:(("named",pid=568,fd=31))                                                
+udp     UNCONN   0        0            192.168.0.2:53            0.0.0.0:*       users:(("named",pid=568,fd=30))                                                
+udp     UNCONN   0        0              127.0.0.1:53            0.0.0.0:*       users:(("named",pid=568,fd=25))                                                
+udp     UNCONN   0        0              127.0.0.1:53            0.0.0.0:*       users:(("named",pid=568,fd=24))                                                
+tcp     LISTEN   0        5              127.0.0.1:953           0.0.0.0:*       users:(("named",pid=568,fd=34))                                                
+tcp     LISTEN   0        5              127.0.0.1:953           0.0.0.0:*       users:(("named",pid=568,fd=23))                                                
+tcp     LISTEN   0        10             127.0.0.1:53            0.0.0.0:*       users:(("named",pid=568,fd=26))                                                
+tcp     LISTEN   0        10             127.0.0.1:53            0.0.0.0:*       users:(("named",pid=568,fd=27))                                                
+tcp     LISTEN   0        10           192.168.0.2:53            0.0.0.0:*       users:(("named",pid=568,fd=33))                                                
+tcp     LISTEN   0        10           192.168.0.2:53            0.0.0.0:*       users:(("named",pid=568,fd=32))                                                
+tcp     LISTEN   0        5                  [::1]:953              [::]:*       users:(("named",pid=568,fd=35))                                                
+tcp     LISTEN   0        5                  [::1]:953              [::]:*       users:(("named",pid=568,fd=36))
+```
+
+Pour pousser le test plus loin je vais effectuer un DIG afin de m'assurer que le Résolveur traduit bel et bien les adresses en utilisant `Dig`
+
+=> Résultat attendu : Le dig fonctionne comme prévu et montre que l'adresse de google.com a bien été traduite. 
+
+=> Résultat obtenu : Le dig fonctionne comme prévu et me traduit bien les adresses le résolveur fonctionne donc comme il est attendu de lui de fonctionner. (Cfr. ci-dessous)
+```
+; <<>> DiG 9.18.28-0ubuntu0.20.04.1-Ubuntu <<>> @192.168.0.2 www.google.com
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 43582
+;; flags: qr rd ra; QUERY: 1, ANSWER: 6, AUTHORITY: 0, ADDITIONAL: 1
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+; COOKIE: 9360e9073f1ca187010000006967583ac6f0c894be4d6ae5 (good)
+;; QUESTION SECTION:
+;www.google.com.			IN	A
+
+;; ANSWER SECTION:
+www.google.com.		300	IN	A	64.233.167.105
+www.google.com.		300	IN	A	64.233.167.103
+www.google.com.		300	IN	A	64.233.167.99
+www.google.com.		300	IN	A	64.233.167.104
+www.google.com.		300	IN	A	64.233.167.147
+www.google.com.		300	IN	A	64.233.167.106
+
+;; Query time: 8 msec
+;; SERVER: 192.168.0.2#53(192.168.0.2) (UDP)
+;; WHEN: Wed Jan 14 08:47:54 UTC 2026
+;; MSG SIZE  rcvd: 167
+```
+
+* Conclusion le Résolveur fonctionne comme il faut et traduit bien les adresses, le problème ne vient donc pas de lui
+
+### DNS 
+
+Alors si un dig vers une adresse externe fonctionne correctement et me renvoie aucune erreur c'est que le résolveur et le serveur DNS fonctionne sans problème, car l'un a besoin de l'autre pour CO exister; (alors je cherchais comment formuler cette phrase correctement et j'ai u du mal, chat GPT ma donc formuler cette phrase e façon plus clair au cas ou vous n'aviez pas compris ce que je voulais dire : 
+
+> _Si le résolveur est capable de résoudre un nom externe comme google.com et que le ping vers cette IP fonctionne, cela indique que le serveur DNS interrogé fonctionne correctement et que la résolution de noms est opérationnelle._ - ChatGPT
+
+alors ici je vais donc regarder si le service tourne avec les protocoles adéquat (TCP/UDP) et sur le port 53 avec ss -nltpu
+
+=> Résultat attendu : Le serveur DNS fonctionne bel et bien sur le port 53 et utilise les protocoles UDP et TCP.
+=> Résultat Obtenu : Le service DNS  fonctionne bel et bien sur le port 53 et utilise les protocoles UDP et TCP. (cfr. ci-dessous)
+
+```
+Netid   State    Recv-Q   Send-Q     Local Address:Port     Peer Address:Port   Process                                                                         
+udp     UNCONN   0        0            192.168.0.3:53            0.0.0.0:*       users:(("named",pid=579,fd=31))                                                
+udp     UNCONN   0        0            192.168.0.3:53            0.0.0.0:*       users:(("named",pid=579,fd=30))                                                
+udp     UNCONN   0        0              127.0.0.1:53            0.0.0.0:*       users:(("named",pid=579,fd=25))                                                
+udp     UNCONN   0        0              127.0.0.1:53            0.0.0.0:*       users:(("named",pid=579,fd=24))                                                
+tcp     LISTEN   0        5              127.0.0.1:953           0.0.0.0:*       users:(("named",pid=579,fd=34))                                                
+tcp     LISTEN   0        5              127.0.0.1:953           0.0.0.0:*       users:(("named",pid=579,fd=23))                                                
+tcp     LISTEN   0        10             127.0.0.1:53            0.0.0.0:*       users:(("named",pid=579,fd=26))                                                
+tcp     LISTEN   0        10             127.0.0.1:53            0.0.0.0:*       users:(("named",pid=579,fd=27))                                                
+tcp     LISTEN   0        10           192.168.0.3:53            0.0.0.0:*       users:(("named",pid=579,fd=33))                                                
+tcp     LISTEN   0        10           192.168.0.3:53            0.0.0.0:*       users:(("named",pid=579,fd=32))                                                
+tcp     LISTEN   0        5                  [::1]:953              [::]:*       users:(("named",pid=579,fd=36))                                                
+tcp     LISTEN   0        5                  [::1]:953              [::]:*       users:(("named",pid=579,fd=35))
+```
+
+* Conclusion le serveur DNS fonctionne correctement et il n'y a pas d'erreur inattendu  
  
 ### couche applicative
 
