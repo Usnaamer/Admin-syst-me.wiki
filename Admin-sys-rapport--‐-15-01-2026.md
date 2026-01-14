@@ -18,7 +18,12 @@ Alors j'intervient dans l'entreprise de WoodyToys.lab por un trouble shooting WE
   * Démarrer les deux post client, ainsi que tout les serveurs et le routeur bien évidement.
   * Sur le serveur DHCP : lancer la commande `dhcpd -d` dans le répertoire `/etc/dhcp/` .
   * Sur le Résolveur DNS : lancer la commande `named -g` dans le répertoire `/etc/bind/` .
-  * Sur le Serveur SOA : lancer la commaned `named -g` dans le répertoire `/etc/bind/` .
+  * Sur le Serveur SOA : lancer la commande `named -g` dans le répertoire `/etc/bind/` .
+  * Sur le serveur Web : lancer la commande `apache2ctl start` dans le répertoire `/etc/apache2/`.
+
+  > Démarer les Deux serveurs Mail est facultatif et non pertinent pour débugger le réseau  
+  * Sur le serveur Mail : lancer la commande `postfix start` dans le répertoire `/etc/postfix`.
+  * Sur le serveur Mail : lancer la commande `dovecot` dans le répertoire `/etc/dovecot`. 
 
 <img width="617" height="482" alt="image" src="https://github.com/user-attachments/assets/607a24da-a47e-40d4-9d26-6e62d05679e6" />
 
