@@ -2,7 +2,7 @@
 # TroubleShooting WoodyToys.lab 
 
 * Auteur : Gaspard Munguia Coca 
-* Date : 14 jan 2025
+* Date : 14 jan 2026
 * Usage des IAGs : Gemini AI & chat GPT (pour la correction d'orthographe)(voir footer)
 
 ## 1. Bug Report
