@@ -11,6 +11,15 @@ Alors j'intervient dans l'entreprise de WoodyToys.lab por un trouble shooting WE
 * Le réseau de l'entreprise qui est composé de : 
   * 2 Stations de travail, 5 serveurs, 1 switch, 1 routeur.
 
+
+* Le bug est reproductible en utilisant la simulation GNS3 fournie. Pour cela :
+
+  * Démarrer le logiciel GNS3 la VM fournie, en s'assurant que cette dernière dispose d'une connectivité Internet.
+  * Démarrer les deux post client, ainsi que tout les serveurs et le routeur bien évidement.
+  * Sur le serveur DHCP : lancer la commande `dhcpd -d` dans le répertoire `/etc/dhcp/` .
+  * Sur le Résolveur DNS : lancer la commande `named -g` dans le répertoire `/etc/bind/` .
+  * Sur le Serveur SOA : lancer la commaned `named -g` dans le répertoire `/etc/bind/` .
+
 <img width="617" height="482" alt="image" src="https://github.com/user-attachments/assets/607a24da-a47e-40d4-9d26-6e62d05679e6" />
 
 > Voilà a quoi devrait ressembler mon réseau WoodyToys.lab 
