@@ -268,5 +268,50 @@ www			A	192.168.0.4
 blog			CNAME	www --> ceci n'est pas normal on devrai " A 192.168.0.4"
 ```
 
+* Conclusion le cname est bien le problème dans ma configuration. 
+
 ## 4. Proposition de solution
 
+Alors comme solution sur le long terme je propose d'aller dans le serveur DNS et de regarder les configuration de zone et de modifier le ligne qui concerne le blog  avec la commande `nano woodytoys.lab` dans le répertoire `etc/bind` voir ci-dessous la modif : 
+
+```
+blog			CNAME	www --> ceci n'est pas normal on devrai " A 192.168.0.4"
+```
+
+```
+blog			A	192.168.0.4
+```
+
+après cette modification j'effectue un dig et voici ce que j'obtient : 
+```
+root@directeur:/# dig @192.168.0.2 blog.woodytoys.lab
+
+; <<>> DiG 9.18.28-0ubuntu0.20.04.1-Ubuntu <<>> @192.168.0.2 blog.woodytoys.lab
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 8917
+;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+; COOKIE: 91fc3e782eed67f9010000006967740a1c97647b8076c1e1 (good)
+;; QUESTION SECTION:
+;blog.woodytoys.lab.		IN	A
+
+;; ANSWER SECTION:
+blog.woodytoys.lab.	85837	IN	A	192.168.0.4 
+
+;; Query time: 1 msec
+;; SERVER: 192.168.0.2#53(192.168.0.2) (UDP)
+;; WHEN: Wed Jan 14 10:46:34 UTC 2026
+;; MSG SIZE  rcvd: 91
+```
+Dans la section "réponse" je vois bien que `blog.woodytoys.lab` ne pointe plus vers un CNAM (n'est plus un CNAME) de `www.woodytoys.lab`.
+
+```
+;; ANSWER SECTION:
+blog.woodytoys.lab.	85837	IN	A	192.168.0.4 
+```
+
+* Conclusion: Le problème ce trouvait donc dans les configuration de zone du serveur DNS, celui-ci fonctionnait mais était mal configuré. 
