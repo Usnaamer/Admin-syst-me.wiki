@@ -170,7 +170,25 @@ tcp     LISTEN   0        5                  [::1]:953              [::]:*      
 tcp     LISTEN   0        5                  [::1]:953              [::]:*       users:(("named",pid=579,fd=35))
 ```
 
-* Conclusion le serveur DNS fonctionne correctement et il n'y a pas d'erreur inattendu  
+* Conclusion le serveur DNS fonctionne correctement et il n'y a pas d'erreur inattendu
+
+### WEB 
+
+Alor pour la couche web je vais porter mes test d'abord sur le fonctionnement du service WEB, ensuite j'exécuterai les test supplémentaire car même dans la description du problème je peux déduire que le problème vient du serveur web, car les utilisateur ont accès a des sites web et que le problème vient de www.woodyToys.blog, par extension le serveur web fonctionne mais est mal configuré, reste a localiser la mauvaise configuration. 
+
+* je vais regarder si les services web fonctionne, sur le bon port http --> 80 et HTTPs --> 443 mais je vais pas regarder les en-têtes http car les utilisateurs ont accès au site en soit.
+
+=> Résultat attendu: Le service fonctionne bien sur sur le port 443 pour le protocole https et sur le port 80 pour le protocole http
+=> Résultat obtenu: Le service fonctionne bien sur le port 80 mais le port 443 n'est pas actif et est remplacé par 8000 cela veux juste dire que HTTPS n'est pas actif mais cela ne devrait pas poser un problème dans le cas de ce trouble shooting ou même de façon général. (cfr. ci-dessous)
+```
+root@www:/etc/apache2# ss -tulnp 
+Netid   State    Recv-Q   Send-Q     Local Address:Port     Peer Address:Port   Process                                                                         
+tcp     LISTEN   0        511                    *:8000                *:*       users:(("apache2",pid=925,fd=6),("apache2",pid=924,fd=6),("apache2",pid=923,fd=6),("apache2",pid=922,fd=6),("apache2",pid=921,fd=6),("apache2",pid=920,fd=6))
+tcp     LISTEN   0        511                    *:80                  *:*       users:(("apache2",pid=925,fd=4),("apache2",pid=924,fd=4),("apache2",pid=923,fd=4),("apache2",pid=922,fd=4),("apache2",pid=921,fd=4),("apache2",pid=920,fd=4))
+```
+
+* Le Service web fonctionne correctement mais doit être tester dans la couche applicative.  
+
  
 ### couche applicative
 
