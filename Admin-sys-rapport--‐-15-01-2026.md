@@ -230,9 +230,9 @@ www.woodytoys.lab.	80381	IN	A	192.168.0.4
 
 Alors avant de identifier et décrire le problème, je vais faire un petit résumé des symptôme j'ai pu voir : 
 
-`ping www.woodyToys.lab` : renvoie là même chose que `ping blog.woodyToys.lab` ce qui n'est pas normal.
-`dig @192.168.0.2 blog.woodytoys.lab` : Nous montre que `blog.woodytoys.lab` est un alias de `www.woodyToys.lab` ce qui n'est pas normal.
-Tout les seervices fonctionnent correctement et le problème a l'aire d'être localisé sur `blog.woodyToys.lab`.
+* `ping www.woodyToys.lab` : renvoie là même chose que `ping blog.woodyToys.lab` ce qui n'est pas normal.
+* `dig @192.168.0.2 blog.woodytoys.lab` : Nous montre que `blog.woodytoys.lab` est un alias de `www.woodyToys.lab` ce qui n'est pas normal.
+* Tout les seervices fonctionnent correctement et le problème a l'aire d'être localisé sur `blog.woodyToys.lab`.
 
 * Sur base de ces symptômes je peux affirmer avec certitude que le problème vient du CNAME qui redirige le blog vers le site principale dans la configuration des ZONES du serveur DNS. 
 
