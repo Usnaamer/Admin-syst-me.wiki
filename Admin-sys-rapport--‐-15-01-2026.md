@@ -265,7 +265,7 @@ mail			A	192.168.0.5
 resolver		A	192.168.0.2
 soa			A	192.168.0.3
 www			A	192.168.0.4
-blog			CNAME	www --> ceci n'est pas normal on devrai " A 192.168.0.4"
+blog			CNAME	www --> ceci n'est pas normal on devrai avoir " A 192.168.0.4"
 ```
 
 * Conclusion le cname est bien le problème dans ma configuration. 
