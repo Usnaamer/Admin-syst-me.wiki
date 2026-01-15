@@ -272,7 +272,7 @@ blog			CNAME	www --> ceci n'est pas normal on devrai avoir " A 192.168.0.4"
 
 ## 4. Proposition de solution
 
-Alors comme solution sur le long terme je propose d'aller dans le serveur DNS et de regarder les configuration de zone et de modifier le ligne qui concerne le blog  avec la commande `nano woodytoys.lab` dans le répertoire `etc/bind` voir ci-dessous la modif : 
+Alors comme solution sur le long terme, je propose d'aller dans le serveur DNS et de regarder les configuration de zone et de modifier la ligne qui concerne le blog  avec la commande `nano woodytoys.lab` dans le répertoire `etc/bind` voir ci-dessous la modif : 
 
 ```
 blog			CNAME	www --> ceci n'est pas normal on devrai " A 192.168.0.4"
