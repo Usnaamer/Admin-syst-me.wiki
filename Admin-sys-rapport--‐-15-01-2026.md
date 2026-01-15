@@ -174,7 +174,7 @@ tcp     LISTEN   0        5                  [::1]:953              [::]:*      
 
 ### WEB 
 
-Alor pour la couche web je vais porter mes test d'abord sur le fonctionnement du service WEB, ensuite j'exécuterai les test supplémentaire car même dans la description du problème je peux déduire que le problème vient du serveur web, car les utilisateur ont accès a des sites web et que le problème vient de www.woodyToys.blog, par extension le serveur web fonctionne mais est mal configuré, reste a localiser la mauvaise configuration. 
+Alor pour la couche web je vais porter mes test d'abord sur le fonctionnement du service WEB, ensuite j'exécuterai les test supplémentaire car même dans la description du problème je peux déduire que le problème vient du serveur web, car les utilisateur ont accès a des sites web et que le problème vient de www.woodyToys.blog, par extension le serveur web fonctionne mais est mal configuré, reste a localiser la mauvaise configuration, si la mauvais configuration n'est pas localisé dans le serveur Web cela sera alors un problème DNS, un problème dans le fichier de zone. 
 
 * je vais regarder si les services web fonctionne, sur le bon port `http --> 80` et `HTTPs --> 443` mais je vais pas regarder les en-têtes `http` car les utilisateurs ont accès au site en soit.
 
